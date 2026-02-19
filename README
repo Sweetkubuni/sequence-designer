@@ -1,0 +1,132 @@
+# UML Sequence Diagram Editor
+
+A Python GUI application for creating UML sequence diagrams with lifelines, messages, and activation boxes.
+
+## Requirements
+
+- Python 3.7+
+- tkinter (usually included with Python)
+
+## Running
+
+```bash
+python sequence_diagram_editor.py
+```
+
+## Tools
+
+| Tool | Description |
+|------|-------------|
+| **Select** | Click to select elements, drag to move them |
+| **Lifeline** | Click on canvas to add a new lifeline box |
+| **Interaction** | Click source lifeline → click target lifeline to create message + activation on target |
+| **Self Call** | Click on a lifeline to add a self-referencing call with activation |
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| **Ctrl+Z** | Undo |
+| **Ctrl+Y** / **Ctrl+Shift+Z** | Redo |
+| **Delete** | Remove selected element |
+| **Escape** | Cancel current operation |
+| **Double-click** | Edit element name/text |
+
+## Workflow
+
+### Creating a Sequence Diagram
+
+1. **Add Lifelines**: Select the "Lifeline" tool and click on the canvas to add participant boxes
+2. **Add Interactions**: Select the "Interaction" tool, click a source lifeline, then click a target lifeline
+   - This creates both a message arrow AND an activation box on the target
+3. **Add Self Calls**: Select "Self Call" tool and click a lifeline to add internal processing
+
+### Example
+
+```
+1. Click "Lifeline" tool → click canvas → name it "Client"
+2. Click "Lifeline" tool → click canvas → name it "Server"  
+3. Click "Lifeline" tool → click canvas → name it "Database"
+
+4. Click "Interaction" tool
+5. Click "Client" lifeline (green indicator appears)
+6. Click "Server" lifeline → enter "login()" → creates message + activation
+
+7. Click "Server" lifeline
+8. Click "Database" lifeline → enter "query()" → creates message + activation
+
+9. Click "Self Call" tool
+10. Click "Server" lifeline → enter "validate()" → creates self-call with activation
+```
+
+Result:
+```
+┌─────────┐     ┌─────────┐     ┌─────────┐
+│ Client  │     │ Server  │     │Database │
+└────┬────┘     └────┬────┘     └────┬────┘
+     │               │               │
+     │   login()     │               │
+     │──────────────>├───┐           │
+     │               │   │ query()   │
+     │               │   │──────────>├───┐
+     │               │   │           │   │
+     │               │   │<──────────├───┘
+     │               │   │           │
+     │               │ ┌─┴─┐         │
+     │               │ │   │validate()
+     │               │ └─┬─┘         │
+     │               ├───┘           │
+```
+
+## Message Types
+
+Select a message and change its type in the Properties panel:
+
+- **Synchronous** - Solid line with filled arrowhead (default)
+- **Asynchronous** - Solid line with open arrowhead  
+- **Return** - Dashed line with open arrowhead
+
+## Adjusting Elements
+
+- **Drag lifelines** horizontally to reposition
+- **Drag messages** vertically to change timing (linked activation moves with it)
+- **Adjust activation height** via Properties panel buttons (+ Taller / - Shorter)
+- **Change colors** via Properties panel color picker
+
+## File Operations
+
+- **Save** - Save diagram as JSON file
+- **Load** - Load previously saved diagram
+
+## Export Options
+
+### Export SVG
+Creates a standalone SVG file with all diagram elements. Can be opened in any browser or vector graphics editor (Inkscape, Illustrator, etc.).
+
+### Export D2
+Exports to [D2 language](https://d2lang.com) format:
+
+```d2
+# UML Sequence Diagram
+shape: sequence_diagram
+
+Client
+Server
+Database
+
+Client -> Server: login()
+Server -> Database: query()
+Server -> Server: validate()
+```
+
+Render D2 files using:
+- **D2 CLI**: `d2 diagram.d2 output.svg`
+- **Online**: [play.d2lang.com](https://play.d2lang.com)
+
+## Tips
+
+- The Interaction tool creates both message and activation in one action
+- Dragging a message also moves its linked activation
+- Deleting a message removes its activation (and vice versa)
+- Undo/Redo supports up to 50 levels of history
+- Double-click any element to quickly edit its name/text
